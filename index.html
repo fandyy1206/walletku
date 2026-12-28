@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Wallet</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:20px;background:#f6f7f9}
+  h1{font-size:24px}
+  .saldo{background:#111827;color:#fff;padding:20px;border-radius:16px}
+  .saldo b{font-size:28px}
+  form,.item{background:#fff;padding:16px;border-radius:16px;margin-top:16px}
+  input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box;font-size:16px}
+  button{background:#16a34a;color:#fff;border:0;font-weight:700}
+  .item{display:flex;justify-content:space-between;align-items:center}
+  .masuk{color:#16a34a;font-weight:700}
+  .keluar{color:#dc2626;font-weight:700}
+  .hapus{width:auto;background:#fee2e2;color:#dc2626;padding:6px 10px}
+  small{color:#6b7280}
+</style>
+</head>
+<body>
+<h1>💰 My Wallet</h1>
+
+<div class="saldo">Saldo<br><b id="saldo">Rp0</b></div>
+
+<form id="form">
+  <input id="nama" placeholder="Nama transaksi, misal: Gaji / Kopi" required>
+  <input id="jumlah" type="number" min="1" placeholder="Jumlah, misal: 50000" required>
+  <select id="jenis">
+    <option value="keluar">Pengeluaran</option>
+    <option value="masuk">Pemasukan</option>
+  </select>
+  <input id="kategori" placeholder="Kategori, misal: Makan">
+  <input id="tanggal" type="date">
+  <button>Simpan Transaksi</button>
+</form>
+
+<div id="daftar"></div>
+
+<script>
+const supabase = window.supabase.createClient(
+  'https://znfezkepkuentqnyxepn.supabase.co',
+  'sb_publishable_KUeSxzBbBOxAd-OZ-zLeIA_X1fB32G8'
+);
+
+const rupiah = n => 'Rp' + Number(n).toLocaleString('id-ID');
+document.getElementById('tanggal').valueAsDate = new Date();
+
+async function muat() {
+  const { data, error } = await supabase
+    .from('transaksi')
+    .select('*')
+    .order('tanggal', { ascending: false })
+    .order('created_at', { ascending: false });
+
+  if (error) { alert(error.message); return; }
+
+  let saldo = 0;
+  document.getElementById('daftar').innerHTML = data.map(t => {
+    saldo += t.jenis === 'masuk' ? t.jumlah : -t.jumlah;
+    return `<div class="item">
+      <div><b>${t.nama}</b><br><small>${t.tanggal} ${t.kategori ? '• ' + t.kategori : ''}</small></div>
+      <div style="text-align:right">
+        <div class="${t.jenis}">${t.jenis === 'masuk' ? '+' : '-'}${rupiah(t.jumlah)}</div>
+        <button class="hapus" onclick="hapus(${t.id})">Hapus</button>
+      </div>
+    </div>`;
+  }).join('') || '<p>Belum ada transaksi.</p>';
+
+  document.getElementById('saldo').textContent = rupiah(saldo);
+}
+
+document.getElementById('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const { error } = await supabase.from('transaksi').insert({
+    nama: nama.value,
+    jumlah: Number(jumlah.value),
+    jenis: jenis.value,
+    kategori: kategori.value,
+    tanggal: tanggal.value
+  });
+  if (error) alert(error.message);
+  else { e.target.reset(); document.getElementById('tanggal').valueAsDate = new Date(); muat(); }
+});
+
+async function hapus(id) {
+  if (!confirm('Hapus transaksi ini?')) return;
+  await supabase.from('transaksi').delete().eq('id', id);
+  muat();
+}
+
+muat();
+</script>
+</body>
+</html>
