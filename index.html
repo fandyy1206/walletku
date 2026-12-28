@@ -40,7 +40,7 @@
 <div id="daftar"></div>
 
 <script>
-const supabase = window.supabase.createClient(
+const db = window.supabase.createClient(
   'https://znfezkepkuentqnyxepn.supabase.co',
   'sb_publishable_KUeSxzBbBOxAd-OZ-zLeIA_X1fB32G8'
 );
@@ -49,7 +49,7 @@ const rupiah = n => 'Rp' + Number(n).toLocaleString('id-ID');
 document.getElementById('tanggal').valueAsDate = new Date();
 
 async function muat() {
-  const { data, error } = await supabase
+  const { data, error } = await db
     .from('transaksi')
     .select('*')
     .order('tanggal', { ascending: false })
@@ -74,7 +74,7 @@ async function muat() {
 
 document.getElementById('form').addEventListener('submit', async e => {
   e.preventDefault();
-  const { error } = await supabase.from('transaksi').insert({
+  const { error } = await db.from('transaksi').insert({
     nama: nama.value,
     jumlah: Number(jumlah.value),
     jenis: jenis.value,
@@ -87,7 +87,7 @@ document.getElementById('form').addEventListener('submit', async e => {
 
 async function hapus(id) {
   if (!confirm('Hapus transaksi ini?')) return;
-  await supabase.from('transaksi').delete().eq('id', id);
+  await db.from('transaksi').delete().eq('id', id);
   muat();
 }
 
