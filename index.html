@@ -579,4 +579,80 @@ await sb.auth.signOut();location.reload()}
 sb.auth.getSession().then(({data})=>{
 if(data.session)masukCloud(data.session.user)});
 </script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDjmQxpsur_G7GRyRohxie25qH1ngnmpQs",
+  authDomain: "mywallet-404a9.firebaseapp.com",
+  projectId: "mywallet-404a9",
+  storageBucket: "mywallet-404a9.firebasestorage.app",
+  messagingSenderId: "589128433465",
+  appId: "1:589128433465:web:246b6cecdd72c45bf8f2e8"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+let user = null, timer = null, applying = false;
+
+const btn = document.createElement("button");
+btn.textContent = "Login Google";
+btn.style.cssText = "position:fixed;top:10px;right:10px;z-index:99999;background:#fff;color:#111;border:1px solid #ddd;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;box-shadow:0 2px 10px #0003;cursor:pointer";
+document.body.appendChild(btn);
+btn.onclick = () => user ? signOut(auth) : signInWithPopup(auth, new GoogleAuthProvider());
+
+function snapshot() {
+  const o = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k.startsWith("firebase:") && k !== "__sync_ts") o[k] = localStorage.getItem(k);
+  }
+  return JSON.stringify(o);
+}
+
+async function upload() {
+  if (!user || applying) return;
+  const ts = Date.now();
+  localStorage.setItem("__sync_ts", ts);
+  await setDoc(doc(db, "users", user.uid), { state: snapshot(), updatedAt: ts });
+  btn.textContent = "Tersinkron ✓";
+}
+
+function schedule() {
+  if (!user || applying) return;
+  btn.textContent = "Menyimpan...";
+  clearTimeout(timer);
+  timer = setTimeout(upload, 800);
+}
+
+const origSet = localStorage.setItem.bind(localStorage);
+const origRemove = localStorage.removeItem.bind(localStorage);
+localStorage.setItem = (k, v) => { origSet(k, v); if (k !== "__sync_ts" && !k.startsWith("firebase:")) schedule(); };
+localStorage.removeItem = (k) => { origRemove(k); schedule(); };
+
+onAuthStateChanged(auth, async (u) => {
+  user = u;
+  if (!u) { btn.textContent = "Login Google"; return; }
+  btn.textContent = "Memuat data...";
+  const snap = await getDoc(doc(db, "users", u.uid));
+  if (!snap.exists()) { await upload(); return; }
+  const cloud = snap.data();
+  const localTs = Number(localStorage.getItem("__sync_ts") || 0);
+  if (cloud.state !== snapshot() && cloud.updatedAt > localTs && !sessionStorage.getItem("__sync_reloaded")) {
+    applying = true;
+    const data = JSON.parse(cloud.state);
+    Object.keys(JSON.parse(snapshot())).forEach(k => origRemove(k));
+    Object.entries(data).forEach(([k, v]) => origSet(k, v));
+    origSet("__sync_ts", cloud.updatedAt);
+    sessionStorage.setItem("__sync_reloaded", "1");
+    location.reload();
+    return;
+  }
+  btn.textContent = "Tersinkron ✓";
+});
+</script>
 </script></body></html>
