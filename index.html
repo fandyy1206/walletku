@@ -1,97 +1,500 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Wallet</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#0b1120">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MyWallet</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-  body{font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:20px;background:#f6f7f9}
-  h1{font-size:24px}
-  .saldo{background:#111827;color:#fff;padding:20px;border-radius:16px}
-  .saldo b{font-size:28px}
-  form,.item{background:#fff;padding:16px;border-radius:16px;margin-top:16px}
-  input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box;font-size:16px}
-  button{background:#16a34a;color:#fff;border:0;font-weight:700}
-  .item{display:flex;justify-content:space-between;align-items:center}
-  .masuk{color:#16a34a;font-weight:700}
-  .keluar{color:#dc2626;font-weight:700}
-  .hapus{width:auto;background:#fee2e2;color:#dc2626;padding:6px 10px}
-  small{color:#6b7280}
-</style>
-</head>
-<body>
-<h1>💰 My Wallet</h1>
+*{box-sizing:border-box;font-family:'Lexend',sans-serif}
+body{margin:0;color:#f8fafc;font-size:16px;padding:18px 18px 95px;min-height:100vh;
+background:radial-gradient(600px 400px at 85% -5%,#7c3aed55,transparent),
+radial-gradient(500px 350px at -10% 25%,#2563eb44,transparent),
+linear-gradient(160deg,#0b1120,#111827 55%,#1e1b4b)}
+h1{font-size:26px;margin:4px 0;letter-spacing:.3px}
+h3{margin:24px 0 10px;color:#fff}
+.card{background:#ffffff14;border:1px solid #ffffff22;border-radius:20px;
+padding:16px;margin:12px 0;backdrop-filter:blur(14px);
+box-shadow:0 10px 30px #0006}
+.hero{border-radius:24px;padding:24px;color:#fff;position:relative;overflow:hidden;
+background:linear-gradient(135deg,#2563eb,#7c3aed 60%,#db2777);
+box-shadow:0 16px 40px #7c3aed66}
+.hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;
+background:#ffffff2b;right:-70px;top:-90px}
+.hero small{color:#e0e7ff}
+.big{font-size:28px;font-weight:900;margin:6px 0;letter-spacing:.5px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.mini{background:#ffffff14;border:1px solid #ffffff22;border-radius:18px;
+padding:14px 10px;text-align:center;backdrop-filter:blur(14px);
+display:flex;flex-direction:column;align-items:center;min-height:92px}
+.mini small{color:#cbd5e1;white-space:nowrap}
+.mini b{display:block;margin-top:auto;padding-top:8px;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;
+padding:11px 0;border-bottom:1px solid #ffffff1a;gap:8px}
+.row:last-child{border:0}.green{color:#4ade80}.red{color:#fb7185}
+small{color:#94a3b8;font-size:.82em}
+.bar{height:10px;background:#ffffff22;border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.bar div{height:100%;border-radius:99px;
+background:linear-gradient(90deg,#f59e0b,#ef4444,#db2777);
+transition:width .5s}
+.akunWrap{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
+.bank{min-width:175px;color:#fff;border-radius:20px;padding:16px;position:relative;
+overflow:hidden;box-shadow:0 12px 28px #0007}
+.bank:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;
+background:#ffffff26;right:-55px;bottom:-80px}
+.bank b{font-size:17px}.bank div{margin-top:26px;font-size:16px;font-weight:900;white-space:nowrap}
+#cardsAsset .bank{width:100%;margin:10px 0;cursor:pointer}
+#cardsAsset .bank:active{transform:scale(.98)}
+.logo{display:inline-block;background:#fff;color:#111;font-weight:900;font-style:italic;
+padding:5px 12px;border-radius:8px;font-size:17px;position:relative;z-index:1}
+input,select,button{font-family:'Lexend',sans-serif}
+input,select{width:100%;padding:13px;margin:6px 0;border-radius:13px;font-size:16px;
+border:1px solid #ffffff2b;background:#0f172acc;color:#f8fafc;outline:none}
+input:focus,select:focus{border-color:#818cf8;box-shadow:0 0 0 3px #6366f144}
+.btn{width:100%;padding:14px;border:0;border-radius:14px;color:#fff;font-weight:800;
+margin-top:8px;background:linear-gradient(90deg,#2563eb,#7c3aed);
+box-shadow:0 8px 22px #4f46e566}
+.btn:active{transform:scale(.98)}
+.btn2{background:#fb718522;color:#fb7185;width:auto;padding:8px 12px;margin:0;box-shadow:none}
+.page{display:none}.page.on{display:block;animation:muncul .25s}
+@keyframes muncul{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.nav{position:fixed;left:12px;right:12px;bottom:12px;display:flex;border-radius:20px;
+background:#0f172ad9;border:1px solid #ffffff22;backdrop-filter:blur(16px);
+box-shadow:0 14px 34px #0009;padding:6px}
+.nav button{flex:1;padding:10px 2px;border:0;background:none;font-size:12px;
+color:#94a3b8;border-radius:14px}
+.nav button.on{color:#fff;font-weight:800;
+background:linear-gradient(135deg,#2563eb,#7c3aed)}
+.tabs{display:flex;background:#ffffff14;border:1px solid #ffffff22;
+border-radius:14px;padding:4px;margin:14px 0}
+.tabs button{flex:1;border:0;background:none;padding:11px;border-radius:10px;
+font-weight:700;color:#94a3b8}
+.tabs button.on{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
+.avatar{width:42px;height:42px;border-radius:50%;flex:none;
+background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;
+display:flex;align-items:center;justify-content:center;font-weight:800}
+.row>b{width:108px;flex:none;font-size:14px;white-space:nowrap;text-align:right}
+</style></head><body>
 
-<div class="saldo">Saldo<br><b id="saldo">Rp0</b></div>
+<section class="page on" id="overview">
+<h1 style="color:#fff">MyWallet</h1>
+<div class="hero"><small>Total Saldo</small>
+<div <div class="big" id="totalAset" style="font-size:28px;white-space:nowrap">Rp 0</div>
+<small id="subTotal"></small></div>
+<div class="grid">
+<div class="mini"><small>💧 Liquid</small><b id="katLiquid" style="color:#fff;font-size:12px;white-space:nowrap">Rp 0</b></div>
+<div class="mini"><small>📈 Investment</small><b id="katInvestment" style="color:#fff;font-size:12px;white-space:nowrap">Rp 0</b></div>
+<div class="mini"><small>🏦 Saving</small><b id="katSaving" style="color:#fff;font-size:12px;white-space:nowrap">Rp 0</b></div></div>
+<div class="card">
+  <input type="month" id="pilihBulan" onchange="gambar()">
+<div class="row"><span>Pengeluaran bulan ini</span><b class="red" id="keluarBulan">Rp 0</b></div>
+<div class="row"><span>Pemasukan bulan ini</span><b class="green" id="masukBulan">Rp 0</b></div>
+<div class="bar"><div id="barKeluar" style="width:0%"></div></div>
+<small id="persenKeluar"></small>
+</div>
+<div class="card" style="color:#fff"><b>Grafik Pengeluaran</b>
+<small>6 bulan terakhir</small>
+<div id="grafik" style="display:flex;align-items:flex-end;gap:8px;height:150px;margin-top:16px"></div>
+</div>
+<h3>Akun Saya</h3>
+<div class="akunWrap" id="akunHome"></div>
+<h3 style="color:#fff">Transaksi Terakhir</h3>
+<div class="card" id="trxHome"></div>
+</section>
 
-<form id="form">
-  <input id="nama" placeholder="Nama transaksi, misal: Gaji / Kopi" required>
-  <input id="jumlah" type="number" min="1" placeholder="Jumlah, misal: 50000" required>
-  <select id="jenis">
-    <option value="keluar">Pengeluaran</option>
-    <option value="masuk">Pemasukan</option>
-  </select>
-  <input id="kategori" placeholder="Kategori, misal: Makan">
-  <input id="tanggal" type="date">
-  <button>Simpan Transaksi</button>
-</form>
+<section class="page" id="transaksi">
+<h1>Transaksi</h1>
+<div class="card">
+<input id="tNama" placeholder="Nama transaksi">
+<input id="tNominal" type="number" placeholder="Nominal">
+<select id="tJenis"><option value="keluar">Pengeluaran</option>
+<option value="masuk">Pemasukan</option></select>
+<select id="tKategori"></select>
+<div style="display:flex;gap:8px">
+<input id="kategoriBaru" placeholder="Kategori baru, misal: Kos" style="flex:1">
+<button class="btn" style="width:auto;padding:0 16px;margin:6px 0"
+onclick="tambahKategori()">+ Kategori</button>
+<button class="btn btn2" style="padding:0 16px;margin:6px 0"
+onclick="hapusKategori()">− Kategori</button>
+</div>
+<select id="tAkun"></select>
+<input id="tTanggal" type="date">
+<button class="btn" id="btnTrx" onclick="tambahTrx()">+ Tambah Transaksi</button>
+<button class="btn btn2" id="btnBatalTrx" style="display:none;width:100%;margin-top:8px"
+onclick="batalEditTrx()">Batal Edit</button></div>
+<div class="card">
+<input id="cariTrx" placeholder="🔍 Cari transaksi..." oninput="gambar()">
+<div class="tabs">
+<button id="fSemua" class="on" onclick="setFilterTrx('semua')">Semua</button>
+<button id="fMasuk" onclick="setFilterTrx('masuk')">Pemasukan</button>
+<button id="fKeluar" onclick="setFilterTrx('keluar')">Pengeluaran</button>
+</div>
+<select id="fKategori" onchange="gambar()"></select>
+<select id="fAkun" onchange="gambar()"></select>
+</div>
+<div class="card" id="listTrx"></div>
+</section>
 
-<div id="daftar"></div>
+<section class="page" id="transfer">
+<h1>Transfer</h1>
+<div class="card">
+<label><small>Dari akun</small></label><select id="tfDari"></select>
+<label><small>Ke akun</small></label><select id="tfKe"></select>
+<input id="tfNominal" type="number" placeholder="Nominal transfer">
+<input id="tfAdmin" type="number" placeholder="Biaya admin (boleh kosong)">
+<input id="tfTanggal" type="date">
+<button class="btn" onclick="tambahTf()">⇄ Transfer Sekarang</button></div>
+<div class="card" id="listTf"></div>
+</section>
+
+<section class="page" id="asset">
+<h1>Asset</h1>
+<div class="hero"><small>Total Aset</small>
+<div class="big" id="totalAsset" style="font-size:28px;white-space:nowrap">Rp 0</div>
+<small id="subAsset"></small></div>
+<div class="card" id="ringkasAsset"></div>
+<h3>Akun Saya</h3>
+<div id="cardsAsset"></div>
+<div class="card" id="detailAsset">Klik kartu akun buat lihat detailnya</div>
+<button class="btn" onclick="bukaAkun()">▦ Kelola Akun Bank</button>
+</section>
+
+<section class="page" id="akunbank">
+<h1>Akun Bank</h1>
+<div id="listAkun"></div>
+<div class="card"><b>Tambah / Edit Akun</b>
+<input id="aNama" placeholder="Nama bank / e-wallet">
+<input id="aSaldo" type="number" placeholder="Saldo awal">
+<select id="aAset"><option>Liquid</option><option>Saving</option>
+<option>Investment</option><option>Invisible</option></select>
+<button class="btn" id="btnAkun" onclick="tambahAkun()">+ Tambah Akun</button>
+<button class="btn btn2" id="btnBatalAkun" style="display:none;width:100%;margin-top:8px"
+onclick="batalEditAkun()">Batal Edit</button></div>
+</section>
+
+<section class="page" id="loan">
+<h1>Loan</h1>
+<div class="grid" style="grid-template-columns:1fr 1fr">
+<div class="mini"><small>🟢 Total Piutang</small><b class="green" id="totalPiutang">Rp 0</b></div>
+<div class="mini"><small>🔴 Total Utang</small><b class="red" id="totalUtang">Rp 0</b></div>
+</div>
+<div class="tabs">
+<button id="tabPiutang" class="on" onclick="setTabLoan('piutang')">Piutang</button>
+<button id="tabUtang" onclick="setTabLoan('utang')">Utang</button>
+</div>
+<div class="card" id="listLoan"></div>
+<div class="card"><b id="judulLoan">Tambah Piutang</b>
+<input id="lNama" placeholder="Nama orang">
+<input id="lNominal" type="number" placeholder="Nominal">
+<input id="lAdmin" type="number" placeholder="Biaya admin (boleh kosong)">
+<label><small>Akun yang dipakai</small></label><select id="lAkun"></select>
+<input id="lTanggal" type="date">
+<button class="btn" onclick="tambahLoan()">+ Tambah</button></div>
+</section>
+
+<nav class="nav">
+<button class="on" onclick="go(this,'overview')">⌂<br>Home</button>
+<button onclick="go(this,'transaksi')">⇄<br>Transaksi</button>
+<button onclick="go(this,'transfer')">⇌<br>Transfer</button>
+<button onclick="go(this,'asset')">▭<br>Asset</button>
+<button onclick="go(this,'loan')">◐<br>Loan</button>
+</nav>
 
 <script>
-const db = window.supabase.createClient(
-  'https://znfezkepkuentqnyxepn.supabase.co',
-  'sb_publishable_KUeSxzBbBOxAd-OZ-zLeIA_X1fB32G8'
-);
+let db=JSON.parse(localStorage.getItem("mywallet2")||"null")||{
+akun:[
+{nama:"Mandiri",saldo:0,aset:"Liquid",warna:"linear-gradient(135deg,#003d79,#f5b301)"},
+{nama:"SeaBank",saldo:0,aset:"Liquid",warna:"linear-gradient(135deg,#ff6a00,#ffb347)"},
+{nama:"OVO",saldo:0,aset:"Liquid",warna:"linear-gradient(135deg,#4c1d95,#7c3aed)"}],
+trx:[],loan:[],tf:[]};
+db.tf=db.tf||[];db.trx=db.trx||[];db.loan=db.loan||[];db.kategori=db.kategori||["Transportasi","Makan & Minum","Belanja","Tagihan",
+"Kesehatan","Hiburan","Pendidikan","Gaji","Bonus","Lainnya"];
+let tabLoan="piutang";
+let editAkunIdx=-1;
+const rp=v=>(v<0?"-Rp ":"Rp ")+Math.abs(v).toLocaleString("id-ID");
+function simpan(){localStorage.setItem("mywallet2",JSON.stringify(db));gambar()}
+function go(btn,id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));
+document.getElementById(id).classList.add("on");
+document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("on"));
+btn.classList.add("on");window.scrollTo(0,0)}
+function bukaAkun(){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));
+document.getElementById("akunbank").classList.add("on");
+window.scrollTo(0,0)}
+function saldoAkun(a){
+let s=a.saldo;
+db.trx.filter(t=>t.akun===a.nama).forEach(t=>
+s+=t.jenis==="masuk"?t.nominal:-t.nominal);
+db.tf.forEach(t=>{
+if(t.dari===a.nama)s-=t.nominal+(t.admin||0);
+if(t.ke===a.nama)s+=t.nominal});
+db.loan.filter(l=>l.akun===a.nama).forEach(l=>
+s+=l.jenis==="piutang"?-(l.nominal+(l.admin||0)):l.nominal-(l.admin||0));
+return s}
+function barisTrx(t,i){
+return `<div class="row"><span>${t.jenis==="masuk"?"🟢":"🔴"} ${t.nama}<br>
+<small>${t.tanggal} • ${t.akun}${t.kategori?" • "+t.kategori:""}</small></span>
+<b class="${t.jenis==="masuk"?"green":"red"}">${t.jenis==="masuk"?"+":"-"}${rp(t.nominal)}</b>
+${i===undefined?"":`<button class="btn" style="width:auto;padding:8px 12px;margin:0"
+onclick="editTrx(${i})">✏️</button>
+<button class="btn btn2" onclick="hapusTrx(${i})">Hapus</button>`}</div>`}
+function gambar(){
+const kat={Liquid:0,Saving:0,Investment:0,Invisible:0};
+db.akun.forEach(a=>kat[a.aset]+=saldoAkun(a));
+const utang=db.loan.filter(l=>l.jenis==="utang").reduce((s,l)=>s+l.nominal,0);
+const piutang=db.loan.filter(l=>l.jenis==="piutang").reduce((s,l)=>s+l.nominal,0);
+totalAset.textContent=rp(kat.Liquid+kat.Saving+kat.Investment+kat.Invisible-utang);
+subTotal.textContent=db.akun.length+" akun • Utang "+rp(utang);
+katLiquid.textContent=rp(kat.Liquid);
+katInvestment.textContent=rp(kat.Investment);
+katSaving.textContent=rp(kat.Saving);
+const bln=pilihBulan.value||new Date().toISOString().slice(0,7);
+const masuk=db.trx.filter(t=>t.jenis==="masuk"&&t.tanggal.startsWith(bln))
+.reduce((s,t)=>s+t.nominal,0);
+const keluar=db.trx.filter(t=>t.jenis==="keluar"&&t.tanggal.startsWith(bln))
+.reduce((s,t)=>s+t.nominal,0)
++db.tf.filter(t=>t.tanggal.startsWith(bln))
+.reduce((s,t)=>s+(t.admin||0),0)
++db.loan.filter(l=>(l.tanggal||"").startsWith(bln))
+.reduce((s,l)=>s+(l.admin||0),0);
+masukBulan.textContent=rp(masuk);
+keluarBulan.textContent=rp(keluar);
+barKeluar.style.width=persenKeluar.textContent=masuk?
+"Pengeluaran "+Math.round(keluar/masuk*100)+"% dari pemasukan":
+"Belum ada pemasukan di bulan ini";
+const namaBln=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const dataGrafik=[];
+for(let i=5;i>=0;i--){
+const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);
+const kunci=d.toISOString().slice(0,7);
+const total=db.trx.filter(t=>t.jenis==="keluar"&&t.tanggal.startsWith(kunci))
+.reduce((s,t)=>s+t.nominal,0)
++db.tf.filter(t=>t.tanggal.startsWith(kunci)).reduce((s,t)=>s+(t.admin||0),0)
++db.loan.filter(l=>(l.tanggal||"").startsWith(kunci)).reduce((s,l)=>s+(l.admin||0),0);
+dataGrafik.push({label:namaBln[d.getMonth()],total})}
+const maks=Math.max(...dataGrafik.map(x=>x.total),1);
+grafik.innerHTML=dataGrafik.map(x=>
+`<div style="flex:1;text-align:center">
+<small>${x.total?Math.round(x.total/1000)+"rb":""}</small>
+<div style="height:${Math.max(4,x.total/maks*105)}px;border-radius:8px 8px 0 0;
+background:linear-gradient(180deg,#7c3aed,#2563eb);margin-top:4px"></div>
+<small>${x.label}</small></div>`).join("");
+akunHome.innerHTML=db.akun.map(a=>
+`<div class="bank" style="background:${warnaBank(a.nama)}">
+<b>${a.nama}</b><br><small style="color:#e5e7eb">${a.aset}</small>
+<div>${rp(saldoAkun(a))}</div></div>`).join("");
+trxHome.innerHTML=db.trx.length?db.trx.slice(0,5).map(t=>barisTrx(t)).join("")
+:"Belum ada transaksi";
+const opsi=db.akun.map(a=>`<option>${a.nama}</option>`).join("");
+tAkun.innerHTML=opsi;const katTerpilih=tKategori.value;
+tKategori.innerHTML=db.kategori.map(k=>`<option>${k}</option>`).join("");
+if(db.kategori.includes(katTerpilih))tKategori.value=katTerpilih;tfDari.innerHTML=opsi;tfKe.innerHTML=opsi;lAkun.innerHTML=opsi;
+const fk=fKategori.value,fa=fAkun.value;
+fKategori.innerHTML=`<option value="">Semua Kategori</option>`+
+db.kategori.map(k=>`<option>${k}</option>`).join("");
+fKategori.value=fk;
+fAkun.innerHTML=`<option value="">Semua Akun</option>`+opsi;
+fAkun.value=fa;
+const trxTampil=db.trx.map((t,i)=>({t,i})).filter(({t})=>
+(filterTrx==="semua"||t.jenis===filterTrx)&&
+(!fk||t.kategori===fk)&&
+(!fa||t.akun===fa)&&
+t.nama.toLowerCase().includes(cariTrx.value.toLowerCase()));
+listTrx.innerHTML=trxTampil.length?
+trxTampil.map(({t,i})=>barisTrx(t,i)).join("")
+:"Tidak ada transaksi yang cocok";
+listTf.innerHTML=db.tf.length?db.tf.map((t,i)=>
+`<div class="row"><span>⇌ ${t.dari} → ${t.ke}<br>
+<small>${t.tanggal}${t.admin?" • Admin "+rp(t.admin):""}</small></span>
+<b>${rp(t.nominal)}</b>
+<button class="btn btn2" onclick="hapusTf(${i})">Hapus</button></div>`).join("")
+:"Belum ada transfer";
+totalAsset.textContent=rp(kat.Liquid+kat.Saving+kat.Investment+kat.Invisible);
+subAsset.textContent=db.akun.length+" akun";
+ringkasAsset.innerHTML=Object.keys(kat).map(k=>
+`<div class="row"><span style="color:#fff;font-size:18px;white-space:nowrap">${k}</span>
+<b style="color:#fff">${rp(kat[k])}</b></div>`).join("");
+cardsAsset.innerHTML=db.akun.map((a,i)=>
+`<div class="bank" style="background:${warnaBank(a.nama)}"
+onclick="detailAkun(${i})">
+${logoBank(a.nama)}<br><small style="color:#e5e7eb">${a.aset}</small>
+<div>${rp(saldoAkun(a))}</div></div>`).join("");
+listAkun.innerHTML=db.akun.map((a,i)=>
+`<div class="card"><div class="row"><b>${a.nama}</b><b>${rp(saldoAkun(a))}</b></div>
+<small>Masuk aset: ${a.aset} • Saldo awal ${rp(a.saldo)}</small><br><br>
+<button class="btn" style="width:auto;padding:8px 14px;margin:0"
+onclick="editAkun(${i})">✏️ Edit</button>
+<button class="btn btn2" onclick="hapusAkun(${i})">Hapus Akun</button></div>`).join("");
+totalPiutang.textContent=rp(piutang);
+totalUtang.textContent=rp(utang);
+const loanTampil=db.loan.map((l,i)=>({l,i})).filter(x=>x.l.jenis===tabLoan);
+listLoan.innerHTML=loanTampil.length?loanTampil.map(({l,i})=>
+`<div class="row"><div class="avatar">${l.nama[0].toUpperCase()}</div>
+<span style="flex:1">${l.nama}<br>
+<small>${l.tanggal||""}${l.akun?" • "+l.akun:""}${l.admin?" • Admin "+rp(l.admin):""}</small></span>
+<b class="${l.jenis==="piutang"?"green":"red"}">${rp(l.nominal)}</b>
+<button class="btn btn2" onclick="hapusLoan(${i})">Lunas</button></div>`).join("")
+:"Belum ada "+tabLoan}
+function detailAkun(i){
+const a=db.akun[i];const nama=a.nama;const isi=[];
+db.trx.filter(t=>t.akun===nama).forEach(t=>isi.push(
+`<div class="row"><span>${t.nama}<br><small>${t.tanggal}</small></span>
+<b class="${t.jenis==="masuk"?"green":"red"}">${t.jenis==="masuk"?"+":"-"}${rp(t.nominal)}</b></div>`));
+db.tf.forEach(t=>{
+if(t.dari===nama)isi.push(
+`<div class="row"><span>Transfer ke ${t.ke}<br>
+<small>${t.tanggal}${t.admin?" • Admin "+rp(t.admin):""}</small></span>
+<b class="red">-${rp(t.nominal+(t.admin||0))}</b></div>`);
+if(t.ke===nama)isi.push(
+`<div class="row"><span>Transfer dari ${t.dari}<br><small>${t.tanggal}</small></span>
+<b class="green">+${rp(t.nominal)}</b></div>`)});
+detailAsset.innerHTML=`<b>${nama}</b>
+<div class="big" style="font-size:28px">${rp(saldoAkun(a))}</div>
+<small>Masuk aset ${a.aset} • Saldo awal ${rp(a.saldo)}</small>`+
+(isi.length?isi.join(""):`<div class="row"><span>Belum ada transaksi</span></div>`);
+detailAsset.scrollIntoView({behavior:"smooth"})}
+function editAkun(i){
+editAkunIdx=i;
+aNama.value=db.akun[i].nama;
+aSaldo.value=db.akun[i].saldo;
+aAset.value=db.akun[i].aset;
+btnAkun.textContent="💾 Simpan Perubahan";
+btnBatalAkun.style.display="block";
+aNama.scrollIntoView({behavior:"smooth"})}
+function batalEditAkun(){
+editAkunIdx=-1;aNama.value=aSaldo.value="";
+btnAkun.textContent="+ Tambah Akun";
+btnBatalAkun.style.display="none"}
+function tambahAkun(){
+const nama=aNama.value.trim();if(!nama)return alert("Isi nama akun");
+const bentrok=db.akun.findIndex(a=>a.nama===nama);
+if(bentrok>-1&&bentrok!==editAkunIdx)return alert("Akun sudah ada");
+if(editAkunIdx>-1){
+const namaLama=db.akun[editAkunIdx].nama;
+db.akun[editAkunIdx].nama=nama;
+db.akun[editAkunIdx].saldo=+aSaldo.value||0;
+db.akun[editAkunIdx].aset=aAset.value;
+if(namaLama!==nama){
+db.trx.forEach(t=>{if(t.akun===namaLama)t.akun=nama});
+db.tf.forEach(t=>{
+if(t.dari===namaLama)t.dari=nama;
+if(t.ke===namaLama)t.ke=nama});
+db.loan.forEach(l=>{if(l.akun===namaLama)l.akun=nama})}
+batalEditAkun();simpan();alert("Akun diperbarui");return}
+db.akun.push({nama,saldo:+aSaldo.value||0,aset:aAset.value,
+warna:"linear-gradient(135deg,#334155,#64748b)"});
+aNama.value=aSaldo.value="";simpan()}
+function hapusAkun(i){
+if(confirm("Hapus akun "+db.akun[i].nama+"?")){db.akun.splice(i,1);simpan()}}
+function tambahKategori(){
+const nama=kategoriBaru.value.trim();
+if(!nama)return alert("Isi nama kategori");
+if(db.kategori.includes(nama))return alert("Kategori sudah ada");
+db.kategori.push(nama);
+kategoriBaru.value="";
+simpan();tKategori.value=nama;
+alert("Kategori "+nama+" ditambahkan")}
+function hapusKategori(){
+const nama=tKategori.value;
+if(!confirm("Hapus kategori "+nama+"?"))return;
+db.kategori=db.kategori.filter(k=>k!==nama);
+simpan();alert("Kategori "+nama+" dihapus")}
+let editTrxIdx=-1;
+function editTrx(i){
+editTrxIdx=i;const t=db.trx[i];
+tNama.value=t.nama;tNominal.value=t.nominal;
+tJenis.value=t.jenis;tAkun.value=t.akun;
+if(t.kategori&&db.kategori.includes(t.kategori))tKategori.value=t.kategori;
+tTanggal.value=t.tanggal;
+btnTrx.textContent="💾 Simpan Perubahan";
+btnBatalTrx.style.display="block";
+tNama.scrollIntoView({behavior:"smooth"})}
+function batalEditTrx(){
+editTrxIdx=-1;tNama.value=tNominal.value="";
+btnTrx.textContent="+ Tambah Transaksi";
+btnBatalTrx.style.display="none"}
+let filterTrx="semua";
+function setFilterTrx(jenis){
+filterTrx=jenis;
+fSemua.classList.toggle("on",jenis==="semua");
+fMasuk.classList.toggle("on",jenis==="masuk");
+fKeluar.classList.toggle("on",jenis==="keluar");
+gambar()}
+function tambahTrx(){
+if(!tNama.value.trim()||!tNominal.value)return alert("Isi nama dan nominal");
+const data={nama:tNama.value,nominal:+tNominal.value,jenis:tJenis.value,
+kategori:tKategori.value,akun:tAkun.value,
+tanggal:tTanggal.value||new Date().toISOString().slice(0,10)};
+if(editTrxIdx>-1){
+db.trx[editTrxIdx]=data;
+batalEditTrx();simpan();alert("Transaksi diperbarui");return}
+db.trx.unshift(data);
+tNama.value=tNominal.value="";simpan()}
+function hapusTrx(i){if(confirm("Hapus transaksi ini?")){db.trx.splice(i,1);simpan()}}
+function tambahTf(){
+if(!tfNominal.value)return alert("Isi nominal transfer");
+if(tfDari.value===tfKe.value)return alert("Akun asal dan tujuan sama");
+db.tf.unshift({dari:tfDari.value,ke:tfKe.value,nominal:+tfNominal.value,
+admin:+tfAdmin.value||0,
+tanggal:tfTanggal.value||new Date().toISOString().slice(0,10)});
+tfNominal.value=tfAdmin.value="";simpan();alert("Transfer tersimpan")}
+function hapusTf(i){if(confirm("Hapus transfer ini?")){db.tf.splice(i,1);simpan()}}
+function setTabLoan(jenis){
+tabLoan=jenis;
+tabPiutang.classList.toggle("on",jenis==="piutang");
+tabUtang.classList.toggle("on",jenis==="utang");
+judulLoan.textContent=jenis==="piutang"?"Tambah Piutang":"Tambah Utang";
+gambar()}
+function tambahLoan(){
+if(!lNama.value.trim()||!lNominal.value)return alert("Isi nama dan nominal");
+db.loan.push({nama:lNama.value,nominal:+lNominal.value,admin:+lAdmin.value||0,
+jenis:tabLoan,akun:lAkun.value,
+tanggal:lTanggal.value||new Date().toISOString().slice(0,10)});
+lNama.value=lNominal.value=lAdmin.value="";simpan()}
+function hapusLoan(i){if(confirm("Tandai lunas?")){db.loan.splice(i,1);simpan()}}
+tTanggal.value=tfTanggal.value=lTanggal.value=new Date().toISOString().slice(0,10);
+pilihBulan.value=new Date().toISOString().slice(0,7);
 
-const rupiah = n => 'Rp' + Number(n).toLocaleString('id-ID');
-document.getElementById('tanggal').valueAsDate = new Date();
+function logoBank(nama){
+const n=nama.toLowerCase();
+if(n.includes("mandiri"))return `<span class="logo" style="color:#003d79">mandiri</span>`;
+if(n.includes("sea"))return `<span class="logo" style="color:#ff6a00">SeaBank</span>`;
+if(n.includes("ovo"))return `<span class="logo" style="color:#4c1d95">OVO</span>`;
+if(n.includes("neo"))return `<span class="logo" style="color:#0f766e">NeoBank</span>`;
+if(n.includes("bca"))return `<span class="logo" style="color:#0060af">BCA</span>`;
+if(n.includes("bri"))return `<span class="logo" style="color:#00529c">BRI</span>`;
+if(n.includes("bni"))return `<span class="logo" style="color:#f26522">BNI</span>`;
+if(n.includes("dana"))return `<span class="logo" style="color:#108ee9">DANA</span>`;
+if(n.includes("gopay"))return `<span class="logo" style="color:#00aed6">GoPay</span>`;
+if(n.includes("shopee"))return `<span class="logo" style="color:#ee4d2d">ShopeePay</span>`;
+if(n.includes("jago"))return `<span class="logo" style="background:#ffc700;color:#111">Jago</span>`;
+if(n.includes("bibit"))return `<span class="logo" style="color:#00ab6b">Bibit</span>`;
+if(n.includes("cash")||n.includes("tunai"))return `<span class="logo" style="color:#16a34a">${nama}</span>`;
+if(n.includes("saving")||n.includes("tabungan"))return `<span class="logo" style="color:#2563eb">Saving</span>`;
+return `<span class="logo">${nama}</span>`}
 
-async function muat() {
-  const { data, error } = await db
-    .from('transaksi')
-    .select('*')
-    .order('tanggal', { ascending: false })
-    .order('created_at', { ascending: false });
+function warnaBank(nama){
+const n=nama.toLowerCase();
+if(n.includes("mandiri"))return "linear-gradient(135deg,#003d79,#0057a8)";
+if(n.includes("sea"))return "linear-gradient(135deg,#ff6a00,#ff9e2c)";
+if(n.includes("ovo"))return "linear-gradient(135deg,#4c1d95,#7c3aed)";
+if(n.includes("neo"))return "linear-gradient(135deg,#0f766e,#14b8a6)";
+if(n.includes("bca"))return "linear-gradient(135deg,#0060af,#0096ff)";
+if(n.includes("bri"))return "linear-gradient(135deg,#00529c,#f26522)";
+if(n.includes("bni"))return "linear-gradient(135deg,#f26522,#ffb347)";
+if(n.includes("dana"))return "linear-gradient(135deg,#108ee9,#38bdf8)";
+if(n.includes("gopay"))return "linear-gradient(135deg,#0081a7,#00aed6)";
+if(n.includes("shopee"))return "linear-gradient(135deg,#ee4d2d,#ff7a45)";
+if(n.includes("jago"))return "linear-gradient(135deg,#f5b301,#ffc700)";
+if(n.includes("bibit"))return "linear-gradient(135deg,#007a4d,#00ab6b)";
+if(n.includes("cash")||n.includes("tunai"))return "linear-gradient(135deg,#14532d,#16a34a)";
+if(n.includes("saving")||n.includes("tabungan"))return "linear-gradient(135deg,#1e3a8a,#2563eb)";
+return "linear-gradient(135deg,#334155,#64748b)"}
+gambar();
 
-  if (error) { alert(error.message); return; }
-
-  let saldo = 0;
-  document.getElementById('daftar').innerHTML = data.map(t => {
-    saldo += t.jenis === 'masuk' ? t.jumlah : -t.jumlah;
-    return `<div class="item">
-      <div><b>${t.nama}</b><br><small>${t.tanggal} ${t.kategori ? '• ' + t.kategori : ''}</small></div>
-      <div style="text-align:right">
-        <div class="${t.jenis}">${t.jenis === 'masuk' ? '+' : '-'}${rupiah(t.jumlah)}</div>
-        <button class="hapus" onclick="hapus(${t.id})">Hapus</button>
-      </div>
-    </div>`;
-  }).join('') || '<p>Belum ada transaksi.</p>';
-
-  document.getElementById('saldo').textContent = rupiah(saldo);
-}
-
-document.getElementById('form').addEventListener('submit', async e => {
-  e.preventDefault();
-  const { error } = await db.from('transaksi').insert({
-    nama: nama.value,
-    jumlah: Number(jumlah.value),
-    jenis: jenis.value,
-    kategori: kategori.value,
-    tanggal: tanggal.value
-  });
-  if (error) alert(error.message);
-  else { e.target.reset(); document.getElementById('tanggal').valueAsDate = new Date(); muat(); }
-});
-
-async function hapus(id) {
-  if (!confirm('Hapus transaksi ini?')) return;
-  await db.from('transaksi').delete().eq('id', id);
-  muat();
-}
-
-muat();
-</script>
-</body>
-</html>
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
