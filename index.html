@@ -497,4 +497,66 @@ return "linear-gradient(135deg,#334155,#64748b)"}
 gambar();
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+<div id="layarLogin" style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#0b1120,#1e1b4b)">
+<div class="card" style="width:100%;max-width:380px">
+<h1 style="color:#fff">MyWallet</h1>
+<small>Login biar datamu tersimpan online</small>
+<input id="lgEmail" type="email" placeholder="Email">
+<input id="lgPass" type="password" placeholder="Password (min. 6 karakter)">
+<button class="btn" onclick="login()">Login</button>
+<button class="btn" style="background:#ffffff22;box-shadow:none" onclick="daftar()">Daftar Akun Baru</button>
+<small id="lgPesan"></small>
+</div></div>
+<button id="btnLogout" class="btn btn2" style="display:none;position:fixed;top:14px;right:14px;z-index:50" onclick="logout()">Logout</button>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb=window.supabase.createClient(
+"https://znfezkepkuentqnyxepn.supabase.co",
+"sb_publishable_KUeSxzBbBOxAd-OZ-zLeIA_X1fB32G8");
+let userId=null,timerSimpan=null;
+const simpanAsli=simpan;
+simpan=function(){
+simpanAsli();
+if(!userId)return;
+clearTimeout(timerSimpan);
+timerSimpan=setTimeout(async()=>{
+const {error}=await sb.from("wallet_data")
+.upsert({user_id:userId,data:db,updated_at:new Date().toISOString()});
+if(error)alert("Gagal simpan online: "+error.message);
+},600)};
+async function masukCloud(user){
+userId=user.id;
+layarLogin.style.display="none";
+btnLogout.style.display="block";
+const {data,error}=await sb.from("wallet_data")
+.select("data").eq("user_id",userId).maybeSingle();
+if(error)return alert("Gagal ambil data: "+error.message);
+if(data&&data.data){
+db=data.data;
+db.tf=db.tf||[];db.trx=db.trx||[];db.loan=db.loan||[];
+db.kategori=db.kategori||[];
+localStorage.setItem("mywallet2",JSON.stringify(db));
+gambar();
+}else{
+await sb.from("wallet_data").upsert({user_id:userId,data:db});
+alert("Data di perangkat ini sudah ke-upload ke akunmu");
+}}
+async function login(){
+lgPesan.textContent="Memproses...";
+const {data,error}=await sb.auth.signInWithPassword(
+{email:lgEmail.value.trim(),password:lgPass.value});
+if(error)lgPesan.textContent="Gagal login: "+error.message;
+else masukCloud(data.user)}
+async function daftar(){
+lgPesan.textContent="Memproses...";
+const {data,error}=await sb.auth.signUp(
+{email:lgEmail.value.trim(),password:lgPass.value});
+if(error)lgPesan.textContent="Gagal daftar: "+error.message;
+else if(data.user)masukCloud(data.user)}
+async function logout(){
+await sb.auth.signOut();location.reload()}
+sb.auth.getSession().then(({data})=>{
+if(data.session)masukCloud(data.session.user)});
+</script>
 </script></body></html>
