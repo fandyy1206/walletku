@@ -1,2 +1,2 @@
-# aplikasi-keuangan
+# walletku
 Aplikasi keuangan pribadi 
