@@ -507,6 +507,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 <input id="lgPass" type="password" placeholder="Password (min. 6 karakter)">
 <button class="btn" onclick="login()">Login</button>
 <button class="btn" style="background:#ffffff22;box-shadow:none" onclick="daftar()">Daftar Akun Baru</button>
+<button onclick="lupaPassword()" style="width:100%;padding:12px;margin-top:8px;border:none;border-radius:10px;background:#eee;cursor:pointer">Lupa Password</button>
 <small id="lgPesan"></small>
 </div></div>
 <button id="btnLogout" class="btn btn2" style="display:none;position:fixed;top:14px;right:14px;z-index:50" onclick="logout()">Logout</button>
@@ -555,6 +556,24 @@ const {data,error}=await sb.auth.signUp(
 {email:lgEmail.value.trim(),password:lgPass.value});
 if(error)lgPesan.textContent="Gagal daftar: "+error.message;
 else if(data.user)masukCloud(data.user)}
+  async function lupaPassword(){
+  const email = document.querySelector('#layarLogin input[type="email"]').value.trim();
+  if(!email){ alert('Isi email kamu dulu, baru klik Lupa Password.'); return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email, {
+    redirectTo: location.origin + location.pathname
+  });
+  alert(error ? error.message : 'Link reset sudah dikirim. Cek inbox atau folder spam email kamu.');
+}
+
+sb.auth.onAuthStateChange(async (event) => {
+  if(event === 'PASSWORD_RECOVERY'){
+    const p = prompt('Masukkan password baru, minimal 6 karakter:');
+    if(p){
+      const { error } = await sb.auth.updateUser({ password: p });
+      alert(error ? error.message : 'Password berhasil diganti. Sekarang kamu sudah login.');
+    }
+  }
+});
 async function logout(){
 await sb.auth.signOut();location.reload()}
 sb.auth.getSession().then(({data})=>{
